@@ -176,6 +176,8 @@ that mean the return address is overwritten with `0x57565554`  in our payload is
 
 thats mean the offeset to reach the return address is 80 bytes .
 
+and we can inject a shellcode in the first buffer `username` and make overwrite the return address to point to the shellcode by using the buffer two `password` and get a shell.
+
 ## the final payload 
 
 ```bash
