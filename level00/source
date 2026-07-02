@@ -1,0 +1,21 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    puts("***********************************");
+    puts("* \t     -Level00 -\t\t  *");
+    puts("***********************************");
+    printf("Password:");
+
+    int input;
+    scanf("%d", &input);
+
+    if (input == 5276) { // 0x149c = 5276 decimal
+        puts("\nAuthenticated!");
+        system("/bin/sh");
+        return 0;
+    } else {
+        puts("\nInvalid Password!");
+        return 1;
+    }
+}
