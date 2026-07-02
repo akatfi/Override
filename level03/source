@@ -1,0 +1,84 @@
+#include <stdlib.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+void decrypt(int key)
+{
+    char buffer[] = {
+        0x51, 0x7d, 0x7c, 0x75,
+        0x60, 0x73, 0x66, 0x67,
+        0x7e, 0x73, 0x66, 0x7b,
+        0x7d, 0x7c, 0x61, 0x33,
+        '\0'
+    };
+
+    size_t len = strlen(buffer);
+
+    for (size_t i = 0; i < len; i++)
+        buffer[i] ^= key;
+
+    if (strcmp(buffer, "Congratulations!") == 0)
+        system("/bin/sh");
+    else
+        puts("\nInvalid Password");
+}
+
+void test(int input, int secret)
+{
+    int diff = secret - input;
+ // 322424845 - 322424827 = 18
+    switch (diff)
+    {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 15:
+        case 16:
+        case 17:
+        case 18:
+        case 19:
+        case 20:
+        case 21:
+            decrypt(diff);
+            break;
+
+        default:
+            decrypt(rand());
+            break;
+    }
+}
+
+
+
+int main(void)
+{
+    int input;
+
+    srand(time(NULL));
+
+    puts("***********************************");   
+    puts("*\t\tlevel03\t\t**");                           
+    puts("***********************************");   
+
+    printf("Password:");
+
+    scanf("%d", &input);
+
+    test(input, 322424845); 
+
+    return 0;
+}
