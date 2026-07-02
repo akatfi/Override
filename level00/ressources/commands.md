@@ -1,8 +1,13 @@
+```plaintext
 RELRO           STACK CANARY      NX            PIE             RPATH      RUNPATH      FILE
 Partial RELRO   No canary found   NX enabled    No PIE          No RPATH   No RUNPATH   /home/users/level00/level00
+```
 ---------------------------------------
+```plaintext
 level00@OverRide:~$ gdb level00
+```
 ---------------------------------------
+```plaintext
 (gdb) info functions
 All defined functions:
 
@@ -30,7 +35,9 @@ Non-debugging symbols:
 0x08048592  __i686.get_pc_thunk.bx
 0x080485a0  __do_global_ctors_aux
 0x080485cc  _fini
+```
 ------------------------------------------------------------
+```plaintext
 (gdb) disas main
 Dump of assembler code for function main:
    0x08048494 <+0>:     push   %ebp
@@ -68,8 +75,9 @@ Dump of assembler code for function main:
    0x0804851e <+138>:   leave  
    0x0804851f <+139>:   ret    
 End of assembler dump.
-
+```
 -------------------------------------------------------
+```plaintext
 (gdb) x/s 0x80485f0
 0x80485f0:       '*' <repeats 35 times>
 
@@ -93,3 +101,4 @@ End of assembler dump.
 
 (gdb) x/s 0x8048651
 0x8048651:       "\nInvalid Password!"
+```
