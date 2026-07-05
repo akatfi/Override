@@ -28,7 +28,6 @@ void decrypt(int key)
 void test(int input, int secret)
 {
     int diff = secret - input;
- // 322424845 - 322424827 = 18
     switch (diff)
     {
         case 0:
