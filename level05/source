@@ -12,7 +12,7 @@ int main(void)
     while (i < strlen(buffer))
     {
         if (buffer[i] > '@' && buffer[i] <= 'Z')
-            buffer[i] ^= 0x2;0
+            buffer[i] ^= 0x20;
         i++;
     }
 
