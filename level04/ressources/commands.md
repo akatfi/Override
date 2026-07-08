@@ -205,3 +205,8 @@ Dump of assembler code for function clear_stdin:
    0x08048656 <+34>:    ret    
 End of assembler dump.
 ```
+
+------------------------------------------------------------
+
+(gdb) x/s 0x8048903
+0x8048903:       "Give me some shellcode, k"

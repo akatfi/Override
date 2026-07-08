@@ -1,0 +1,7 @@
+The ret2libc (return-to-libc) method 
+is a binary exploitation technique 
+used to bypass Data Execution Prevention (DEP) or No-Execute (NX) bit protections, 
+which prevent attackers from executing custom shellcode on the stack.  
+Instead of injecting code, attackers overwrite a function's return address 
+to redirect execution to existing functions within the standard C library (libc), 
+such as system() or exit(). 

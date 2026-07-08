@@ -1,0 +1,56 @@
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <sys/ptrace.h>
+#include <sys/prctl.h>
+#include <signal.h>
+#include <string.h>
+
+/**
+ * 0x8048903: "Give me some shellcode, k"
+ * 0x804891d: "child is exiting..."
+ * 0x8048931: "no exec() for you"
+ */
+
+int main(int argc, char *argv[]) {
+    pid_t pid;
+    long ptrace_result;
+    char buffer[128]; // 0x20(%esp) to 0xa0(%esp) is roughly 128 bytes
+    int status;
+
+    pid = fork();
+    memset(buffer, 0, sizeof(buffer));
+    status = 0;
+
+    if (pid == 0) {
+        // CHILD PROCESS
+        prctl(PR_SET_PDEATHSIG, SIGHUP);
+        ptrace(PTRACE_TRACEME, 0, 0, 0);
+        puts("Give me some shellcode, k");
+        gets(buffer);
+    } 
+    else {
+        // PARENT PROCESS
+        while (1) {
+            wait(&status);
+            if ((status & 0x7f) == 0) {
+                puts("child is exiting...");
+                break;
+            }
+            if (!WIFSTOPPED(status)) {
+                puts("child is exiting...");
+                break;
+            }
+            ptrace_result = ptrace(PTRACE_PEEKUSER, pid, 44, 0);
+            // 0x080487e8: cmpl $0xb,0xa8(%esp)
+            // 0xb = 11, which is __NR_execve on i386
+            if (ptrace_result == __NR_execve) { // check if the child is trying to call execve
+                puts("no exec() for you");
+                kill(pid, SIGKILL);
+                break;
+            }
+        }
+    }
+    return 0;
+}
