@@ -42,7 +42,7 @@ int main(int argc, char *argv[]) {
                 puts("child is exiting...");
                 break;
             }
-            ptrace_result = ptrace(PTRACE_PEEKUSER, pid, 44, 0);
+            ptrace_result = ptrace(PTRACE_PEEKUSER, pid, 44, 0); // ptrace is used to read the value of the EAX register from the child process.
             // 0x080487e8: cmpl $0xb,0xa8(%esp)
             // 0xb = 11, which is __NR_execve on i386
             if (ptrace_result == __NR_execve) { // check if the child is trying to call execve
