@@ -294,3 +294,47 @@ Dump of assembler code for function clear_stdin:
    0x080486d6 <+34>:    ret    
 End of assembler dump.
 ```
+----------------------------------------------------
+## I- Examine strings
+
+### 1- command explanation
+```plaintext
+x: The command to examine memory. 
+/s: The format specifier 's' tells GDB to display the data as a string. 
+```
+
+### 2- command output
+```plaintext
+(gdb) x/s 0x8048ad4
+0x8048ad4:       '*' <repeats 35 times>
+
+(gdb) x/s 0x8048af8
+0x8048af8:       "*\t\tlevel06\t\t  *"
+
+(gdb) x/s 0x8048b08
+0x8048b08:       "-> Enter Login: "
+
+(gdb) x/s 0x8048b1c
+0x8048b1c:       "***** NEW ACCOUNT DETECTED ********"
+
+(gdb) x/s 0x8048b40
+0x8048b40:       "-> Enter Serial: "
+
+(gdb) x/s 0x8048b52
+0x8048b52:       "Authenticated!"
+
+(gdb) x/s 0x8048b61
+0x8048b61:       "/bin/sh"
+
+(gdb) x/s 0x8048a60
+0x8048a60:       "%u"
+
+(gdb) x/s 0x8048a68
+0x8048a68:       "\033[32m.", '-' <repeats 27 times>, "."
+
+(gdb) x/s 0x8048a8c
+0x8048a8c:       "\033[31m| !! TAMPERING DETECTED !!  |"
+
+(gdb) x/s 0x8048ab0
+0x8048ab0:       "\033[32m'", '-' <repeats 27 times>, "'"
+```
