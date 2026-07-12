@@ -155,7 +155,10 @@ Dump of assembler code for function auth:
    0x0804879e <+86>:    movl   $0x1,0x8(%esp)
    0x080487a6 <+94>:    movl   $0x0,0x4(%esp)
    0x080487ae <+102>:   movl   $0x0,(%esp)
-   0x080487b5 <+109>:   call   0x80485f0 <ptrace@plt>
+   ----------------------------------------------------
+   0x080487b5 <+109>:   call   0x80485f0 <ptrace@plt> 
+   ==> When the function(ptrace) finishes, its return value is automatically placed in EAX
+   ----------------------------------------------------
    0x080487ba <+114>:   cmp    $0xffffffff,%eax
    0x080487bd <+117>:   jne    0x80487ed <auth+165>
    0x080487bf <+119>:   movl   $0x8048a68,(%esp)
@@ -166,6 +169,7 @@ Dump of assembler code for function auth:
    0x080487de <+150>:   call   0x8048590 <puts@plt>
    0x080487e3 <+155>:   mov    $0x1,%eax
    0x080487e8 <+160>:   jmp    0x8048877 <auth+303>
+   ---------------------------------------------------
    0x080487ed <+165>:   mov    0x8(%ebp),%eax
    0x080487f0 <+168>:   add    $0x3,%eax
    0x080487f3 <+171>:   movzbl (%eax),%eax
