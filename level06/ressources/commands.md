@@ -210,7 +210,11 @@ Dump of assembler code for function auth:
    0x0804885e <+278>:   cmp    -0xc(%ebp),%eax
    0x08048861 <+281>:   jl     0x804880f <auth+199>
    0x08048863 <+283>:   mov    0xc(%ebp),%eax
+   ----------------------------------------------------------
    0x08048866 <+286>:   cmp    -0x10(%ebp),%eax
+   ==> Compare hash_accumulator with EAX which is our input.
+   ** We break here because the cmp instruction has not executed yet.
+   ----------------------------------------------------------
    0x08048869 <+289>:   je     0x8048872 <auth+298>
    0x0804886b <+291>:   mov    $0x1,%eax
    0x08048870 <+296>:   jmp    0x8048877 <auth+303>
