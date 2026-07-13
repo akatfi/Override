@@ -1,0 +1,67 @@
+#include <stdio.h>
+#include <string.h>
+
+typedef struct s_msg
+{
+    char msg[140];        // 0x8c bytes
+    char username[40];    // starts at offset 0x8c
+    int len;              // offset 0xb4
+} t_msg;
+
+void set_username(t_msg *data)
+{
+    char buffer[128];
+    int i;
+
+    memset(buffer, 0, sizeof(buffer));
+
+    puts(">: Enter your username");
+    printf(">>: ");
+
+    fgets(buffer, 128, stdin);
+
+    for (i = 0; i <= 40 && buffer[i] != '\0'; i++)
+    {
+        data->username[i] = buffer[i];
+    }
+
+    printf(">: Welcome, %s", data->username);
+}
+
+
+void set_msg(t_msg *data)
+{
+    char buffer[1024];
+
+    memset(buffer, 0, sizeof(buffer));
+
+    puts(">: Msg @Unix-Dude");
+    printf(">>: ");
+
+    fgets(buffer, 1024, stdin);
+
+    strncpy(data->msg, buffer, data->len);
+}
+
+void handle_msg(void)
+{
+    t_msg data;
+
+    memset(data.username, 0, sizeof(data.username));
+
+    data.len = 140;
+
+    set_username(&data);
+    set_msg(&data);
+
+    puts(">: Msg sent!");
+}
+
+int main(void)
+{
+    puts("--------------------------------------------\n
+        |   ~Welcome to l33t-m$n ~    v1337        |\n
+         --------------------------------------------\n");
+    handle_msg();
+    return 0;
+}
