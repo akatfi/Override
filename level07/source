@@ -1,0 +1,133 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdio.h>
+
+void clear_stdin()
+{
+    unsigned char var = 0;
+    while (1)
+    {
+        var = getchar();
+        if (var == '\n' || var == 0xff)
+            break;
+    }
+}
+
+unsigned int get_unum(void)
+{
+    unsigned int number = 0;
+
+    fflush(stdout);
+
+    scanf("%u", &number);
+
+    clear_stdin();
+
+    return number;
+}
+
+int read_number(unsigned int *data)
+{
+    unsigned int index;
+
+    printf(" Index: ");
+    index = get_unum();
+
+    printf("Number at data[%u] is %u\n",
+           index,
+           data[index]);
+
+    return 0;
+}
+
+int store_number(unsigned int *data)
+{
+    unsigned int number;
+    unsigned int index;
+
+    printf(" Number: ");
+    number = get_unum();
+
+    printf(" Index: ");
+    index = get_unum();
+
+    if ((index % 3 == 0) || ((number >> 24) == 183))
+    {
+        puts(" *** ERROR! ***\n");
+        puts("   This index is reserved for wil!\n");
+        puts(" *** ERROR! ***\n");
+
+        return 1;
+    }
+
+    data[index] = number;
+
+    return 0;
+}
+
+
+int main(int argc, char **argv, char **envp)
+{
+    unsigned int data[100];
+    char command[20];
+    int ret = 0;
+
+    while (*argv)
+    {
+        memset(*argv, 0, strlen(*argv));
+        argv++;
+    }
+
+    while (*envp)
+    {
+        memset(*envp, 0, strlen(*envp));
+        envp++;
+    }
+
+    puts("----------------------------------------------------\n
+            Welcome to wil's crappy number storage service!   \n
+        ----------------------------------------------------\n
+        Commands:\n                                          
+            store - store a number into the data storage\n
+            read  - read a number from the data storage\n     
+            quit  - exit the program\n                        
+        ----------------------------------------------------\n
+            wil has reserved some storage :>\n                 
+        ----------------------------------------------------\n
+         Commands:\n");
+    printf("Input command:");
+
+    ret = 1;
+
+    while (1)
+    {
+        fgets(command, sizeof(command), stdin);
+        command[strlen(command) - 1] = '\0';
+
+        if (!strcmp(command, "store"))
+        {
+            ret = store_number(data);
+        }
+        else if (!strcmp(command, "read"))
+        {
+            ret = read_number(data);
+        }
+        else if (!strcmp(command, "quit"))
+        {
+            break;
+        }
+
+        if (ret)
+        {
+            printf("  Failed to do %s command\n", command);
+        }
+        else
+        {
+            printf("  Completed %s command successfully\n", command);
+        }
+
+        memset(command, 0, sizeof(command));
+    }
+
+    return 0;
+}
