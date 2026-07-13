@@ -10,7 +10,7 @@
  * Performs a custom authentication check based on an input string and an integer.
  * Includes anti-debugging measures using ptrace.
  */
-int auth(char *input_string, unsigned int input_value) {
+int auth(char *login, unsigned int serial) {
     int length;
     int hash_accumulator;
     int i;
@@ -18,14 +18,15 @@ int auth(char *input_string, unsigned int input_value) {
     int xor_val;
     int mod_val;
 
-    input_string[strcspn(input_string, "\n")] = '\0';
+    login[strcspn(login, "\n")] = '\0';
 
-    length = strnlen(input_string, 32);
+    length = strnlen(login, 32);
 
     if (length <= 5) {
         return 1;
     }
 
+    // Break here to change ptrace's return value and bypass the anti-debugging check.
     if (ptrace(PTRACE_TRACEME, 0, (void *)1, 0) == -1) { 
         // Anti-debugging measure: If the process is being traced by a debugger (i.e by gdb), ptrace will return -1, indicating tampering.
         puts("\033[32m.---------------------------.");
@@ -34,28 +35,29 @@ int auth(char *input_string, unsigned int input_value) {
         return 1;
     }
 
-    hash_accumulator = ((signed char)input_string[3] ^ 0x1337) + 0x5eeded;
+    hash_accumulator = ((signed char)login[3] ^ 0x1337) + 0x5eeded;
 
     for (i = 0; i < length; i++) {
-        if ((unsigned char)input_string[i] <= 31) {
+        if ((unsigned char)login[i] <= 31) {
             return 1;
         }
-        current_char = (signed char)input_string[i];
+        current_char = (signed char)login[i];
         xor_val = current_char ^ hash_accumulator;
         mod_val = xor_val % 1337;
 
         hash_accumulator += mod_val;
     }
 
-    if (input_value == hash_accumulator) 
+    // Break here because hash_accumulator has already been fully computed.
+    if (serial == hash_accumulator)
         return 0;
     
     return 1;
 }
 
 int main(void) {
-    char input_buffer[32];
-    unsigned int user_number;
+    char login[32];
+    unsigned int serial;
     
     puts("***********************************");
     puts("*\t\tlevel06\t\t  *");
@@ -63,7 +65,7 @@ int main(void) {
 
     printf("-> Enter Login: ");
 
-    fgets(input_buffer, 32, stdin);
+    fgets(login, 32, stdin);
 
     puts("***********************************");
     puts("***** NEW ACCOUNT DETECTED ********");
@@ -71,9 +73,9 @@ int main(void) {
 
     printf("-> Enter Serial: ");
 
-    scanf("%u", &user_number);
+    scanf("%u", &serial);
 
-    if (auth(input_buffer, user_number) == 0) {
+    if (auth(login, serial) == 0) {
         puts("Authenticated!");
         system("/bin/sh");
         return 0;
