@@ -176,7 +176,12 @@ Dump of assembler code for function auth:
    0x080487f6 <+174>:   movsbl %al,%eax
    0x080487f9 <+177>:   xor    $0x1337,%eax
    0x080487fe <+182>:   add    $0x5eeded,%eax
+   ---------------------------------------------------
    0x08048803 <+187>:   mov    %eax,-0x10(%ebp)
+   ==> hash_accumulator is stored at offset -0x10(%ebp).
+   ==> hash_accumulator = EAX;
+   ==> EAX contains: ((signed char)login[3] ^ 0x1337) + 0x5eeded.
+   ---------------------------------------------------
    0x08048806 <+190>:   movl   $0x0,-0x14(%ebp)
    0x0804880d <+197>:   jmp    0x804885b <auth+275>
    0x0804880f <+199>:   mov    -0x14(%ebp),%eax
@@ -214,6 +219,8 @@ Dump of assembler code for function auth:
    0x08048866 <+286>:   cmp    -0x10(%ebp),%eax
    ==> Compare hash_accumulator with EAX which is our input.
    ** We break here because the cmp instruction has not executed yet.
+   (HINT): -0x10(%ebp) is the address of hash_accumulator inside the current stack frame.
+   In assembly, the compiler accesses local variables relative to the frame pointer (EBP).
    ----------------------------------------------------------
    0x08048869 <+289>:   je     0x8048872 <auth+298>
    0x0804886b <+291>:   mov    $0x1,%eax
