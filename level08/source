@@ -1,0 +1,155 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+/**
+ * Note: The assembly references an external function 'log_wrapper'.
+ * Based on the calling convention, it takes a FILE* and a format string.
+ */
+ #include <stdio.h>
+ #include <string.h>
+void log_wrapper(FILE *stream, const char *format, ...);
+
+
+/**
+* log_wrapper - A function that formats a log message and writes it to a file stream.
+* 
+* @param stream: The FILE pointer where the log will be written (passed in %rdi).
+* @param prefix: A string prefix to be copied into the local buffer (passed in %rsi).
+* @param message: The message to be appended to the prefix (passed in %rdx).
+*/
+void log_wrapper(FILE *stream, const char *prefix, const char *message) {
+    // Local variables mapped from stack offsets:
+    // -0x110(%rbp): char buffer[256] (0x110 - 0x8 = 264 bytes available, but logic uses 0xfe/254)
+    // -0x8(%rbp): Stack canary (%fs:0x28)
+    
+    char buffer[256]; 
+    size_t prefix_len;
+    size_t remaining_space;
+
+    // 0x4008f3 <+47> - 0x400907 <+67>: strcpy(buffer, prefix)
+    strcpy(buffer, prefix);
+
+    // 0x400913 <+79> - 0x40093f <+123>: Calculate length of prefix in buffer
+    // This uses 'repnz scas' which is the assembly implementation of strlen()
+    prefix_len = strlen(buffer);
+
+    // 0x400943 <+127> - 0x40094b <+135>: Calculate remaining space
+    // mov $0xfe, %eax; sub %rdx, %r8 -> 254 - prefix_len
+    remaining_space = 254 - prefix_len;
+
+    // 0x40094e <+138> - 0x400996 <+210>: Append message to buffer
+    // snprintf(buffer + prefix_len, remaining_space, message)
+    // Note: The assembly passes 0 to %eax for variadic snprintf
+    snprintf(buffer + prefix_len, remaining_space, "%s", message);
+
+    // 0x40099b <+215> - 0x4009af <+235>: Remove trailing newline or specific characters
+    // strcspn(buffer, "\n") or similar. 
+    // The address 0x400d4c typically points to a string like "\n"
+    buffer[strcspn(buffer, "\n")] = '\0';
+
+    // 0x4009b7 <+243> - 0x4009d5 <+273>: fprintf(stream, "%s\n", buffer)
+    // The address 0x400d4e typically points to a format string like "%s\n"
+    fprintf(stream, "%s\n", buffer);
+
+    // 0x4009da <+278> - 0x4009e9 <+293>: Stack canary check
+}
+
+
+int main(int argc, char **argv) {
+    char buffer[100];
+    unsigned char current_char = 0xff;
+    int fd = -1;
+    FILE *input_file = NULL;
+    FILE *log_file = NULL;
+
+    if (argc != 2)
+        printf("Usage: %s filename\n", argv[0]);
+
+    log_file = fopen("./backups/.log", "w");
+    if (log_file == NULL) {
+        printf("Error opening log file %s\n", "./backups/.log");
+        exit(1);
+    }
+
+    log_wrapper(log_file, "Starting back up: ", argv[1]);
+
+    input_file = fopen(argv[1], "r");
+    if (input_file == NULL) {
+        printf("ERROR: Failed to open %s\n", argv[1]);
+        exit(1);
+    }
+    const char *prefix = "./backups/"; 
+    memcpy(buffer, prefix, 11);
+
+    size_t current_len = strlen(buffer);
+    strncat(buffer, argv[1], 0x63 - current_len);
+
+    fd = open(buffer, O_WRONLY | O_CREAT | O_TRUNC, 0660);
+    if (fd < 0) {
+        printf("ERROR: Failed to open %s%s\n", "./backups/", argv[1]);
+        exit(1);
+    }
+
+    while (1) {
+        int c = fgetc(input_file);
+        current_char = (unsigned char)c;
+        if (c == EOF) {
+            break;
+        }
+        write(fd, &current_char, 1);
+    }
+    log_wrapper(log_file, "Finished back up ", argv[1]);
+
+    fclose(input_file);
+    close(fd);
+
+    return 0;
+}
+
+/*
+    For main function details:
+    // Stack variables based on RBP offsets
+    // -0x8: Stack canary (handled by compiler)
+    // -0x70: char buffer[100] (approx, used for path construction)
+    // -0x71: char current_char
+    // -0x78: int file_descriptor
+    // -0x80: FILE *input_file
+    // -0x88: FILE *log_file
+    // -0x94: int argc_copy
+    // -0xa0: char **argv_copy
+*/
+
+/*
+    NOTES:
+1. **String Constants**: The assembly references memory addresses (e.g., 0x400d57, 0x400d6b).
+    Based on the function calls (printf, fopen, log_wrapper), 
+    I have inferred the likely content of these strings 
+    (Usage messages, file modes like "a" or "r", and log formats).
+2. **log_wrapper**: This is an external function call at 0x4008c4. 
+    I've declared it as `extern` with a signature matching the register usage 
+    (RDI = FILE*, RSI = format string, RDX = argument).
+3. **Manual String Copy**: At +281, the code performs a manual copy of a string 
+    from memory to the stack buffer using `mov` instructions 
+    for 8 bytes, 2 bytes, and 1 byte (total 11 bytes). 
+    This is functionally equivalent to a `memcpy` or initializing a buffer with
+    a string literal.
+4. **Strncat Logic**: The instructions from +311 to +397 
+    perform a `repnz scas` to find the string length, subtract it from 0x63 (99),
+    and use the result as the 'n' parameter for `strncat`. 
+    This ensures the buffer (size ~100) does not overflow.
+5. **File I/O**: The code mixes `fopen`/`fgetc` (stream I/O) for the input file 
+    and `open`/`write` (low-level I/O) for the output file. 
+    This is preserved exactly.
+6. **Stack Canary**: The instructions at +24 and +598 (`%fs:0x28`) represent 
+    the standard GCC stack smashing protector. This is handled automatically 
+    by the C compiler and does not require explicit code in the high-level translation.
+7. **Loop Structure**: The loop at +485 is a `do-while` or `while` loop 
+    that reads a character, checks for EOF (0xff), 
+    and writes it to the file descriptor.
+8. **Permissions**: The `open` call at +424 uses `0x1b0`, which is octal `0660` 
+    (read/write for user and group).
+**/
+
