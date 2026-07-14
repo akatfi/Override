@@ -27,7 +27,7 @@ void log_wrapper(FILE *stream, const char *prefix, const char *format_string)
 
 int main(int argc, char **argv) {
     char buffer[100];
-    unsigned char current_char = 0xff;
+    unsigned char current_char = 255;
     int fd = -1;
     FILE *input_file = NULL;
     FILE *log_file = NULL;
@@ -48,11 +48,10 @@ int main(int argc, char **argv) {
         printf("ERROR: Failed to open %s\n", argv[1]);
         exit(1);
     }
-    const char *prefix = "./backups/"; 
-    memcpy(buffer, prefix, 11);
 
-    size_t current_len = strlen(buffer);
-    strncat(buffer, argv[1], 0x63 - current_len);
+    memcpy(buffer, "./backups/", 11); // Copies "./backups/" into buffer.
+
+    strncat(buffer, argv[1], 99 - strlen("./backups/")); // Appends argv[1] without exceeding the 100-byte buffer.
 
     fd = open(buffer, O_WRONLY | O_CREAT | O_TRUNC, 0660);
     if (fd < 0) {
