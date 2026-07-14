@@ -35,7 +35,7 @@ int main(int argc, char **argv) {
     if (argc != 2)
         printf("Usage: %s filename\n", argv[0]);
 
-    log_file = fopen("./backups/.log", "w");
+    log_file = fopen("./backups/.log", "w"); // open the log file for writing
     if (log_file == NULL) {
         printf("Error opening log file %s\n", "./backups/.log");
         exit(1);
@@ -43,7 +43,7 @@ int main(int argc, char **argv) {
 
     log_wrapper(log_file, "Starting back up: ", argv[1]);
 
-    input_file = fopen(argv[1], "r");
+    input_file = fopen(argv[1], "r"); // open the file specified by argv[1] for reading
     if (input_file == NULL) {
         printf("ERROR: Failed to open %s\n", argv[1]);
         exit(1);
@@ -52,7 +52,7 @@ int main(int argc, char **argv) {
     memcpy(path, "./backups/", 11); // Copies "./backups/" into path.
     // ./backups/
     strncat(path, argv[1], 99 - strlen("./backups/")); // Appends argv[1] without exceeding the 100-byte path.
-    // ./backups/p
+    // ./backups/pass_pointer
     fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0660);
     if (fd < 0) {
         printf("ERROR: Failed to open %s%s\n", "./backups/", argv[1]);
