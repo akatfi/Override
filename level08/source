@@ -10,7 +10,7 @@ void log_wrapper(FILE *stream, const char *prefix, const char *file)
     size_t prefix_len;
     size_t remaining_space;
 
-    strcpy(buffer, prefix);
+    strcpy(buffer, prefix); // copy the prefix into buffer
 
     prefix_len = strlen(buffer);
     
@@ -50,9 +50,9 @@ int main(int argc, char **argv) {
     }
 
     memcpy(path, "./backups/", 11); // Copies "./backups/" into path.
-
+    // ./backups/
     strncat(path, argv[1], 99 - strlen("./backups/")); // Appends argv[1] without exceeding the 100-byte path.
-
+    // ./backups/p
     fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0660);
     if (fd < 0) {
         printf("ERROR: Failed to open %s%s\n", "./backups/", argv[1]);
