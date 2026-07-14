@@ -4,7 +4,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-void log_wrapper(FILE *stream, const char *prefix, const char *format_string)
+void log_wrapper(FILE *stream, const char *prefix, const char *file)
 {
     char buffer[256];
     size_t prefix_len;
@@ -15,8 +15,8 @@ void log_wrapper(FILE *stream, const char *prefix, const char *format_string)
     prefix_len = strlen(buffer);
     
     remaining_space = 254 - prefix_len;
-
-    snprintf(buffer + prefix_len, remaining_space, format_string);
+    
+    snprintf(buffer + prefix_len, remaining_space, file); // file passed as format string to snprintf(), which is unsafe if file contains format specifiers.
 
     buffer[strcspn(buffer, "\n")] = '\0';
 
@@ -26,7 +26,7 @@ void log_wrapper(FILE *stream, const char *prefix, const char *format_string)
 
 
 int main(int argc, char **argv) {
-    char buffer[100];
+    char path[100];
     unsigned char current_char = 255;
     int fd = -1;
     FILE *input_file = NULL;
@@ -49,23 +49,23 @@ int main(int argc, char **argv) {
         exit(1);
     }
 
-    memcpy(buffer, "./backups/", 11); // Copies "./backups/" into buffer.
+    memcpy(path, "./backups/", 11); // Copies "./backups/" into path.
 
-    strncat(buffer, argv[1], 99 - strlen("./backups/")); // Appends argv[1] without exceeding the 100-byte buffer.
+    strncat(path, argv[1], 99 - strlen("./backups/")); // Appends argv[1] without exceeding the 100-byte path.
 
-    fd = open(buffer, O_WRONLY | O_CREAT | O_TRUNC, 0660);
+    fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0660);
     if (fd < 0) {
         printf("ERROR: Failed to open %s%s\n", "./backups/", argv[1]);
         exit(1);
     }
 
     while (1) {
-        int c = fgetc(input_file);
+        int c = fgetc(input_file); // Read the current character from the input_file and advance the file position.
         current_char = (unsigned char)c;
         if (c == EOF) {
             break;
         }
-        write(fd, &current_char, 1);
+        write(fd, &current_char, 1); // Write the current character to the output file.
     }
     log_wrapper(log_file, "Finished back up ", argv[1]);
 
