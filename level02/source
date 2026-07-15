@@ -3,11 +3,11 @@
 #include <string.h>
 
 int main(int argc, char **argv) {
-    char username[100];      // -0x70(%rbp) in decimal is -112 => -112 bytes for the username buffer => the offset is 112 / 4 = 28
-    char stored_password[41];  // -0xa0(%rbp) in decimal is -160 => 160 - 112 = 48 so (-48) extrabytes for the stored_password buffer;
-    char input_password[100];// -0x110(%rbp) in decimal is -272
-    FILE *file_ptr;          // -0x8(%rbp)
-    size_t bytes_read;          // -0xc(%rbp)
+    char username[100];
+    char stored_password[41];
+    char input_password[100];
+    FILE *file_ptr;
+    size_t bytes_read;
 
     memset(username, 0, sizeof(username));
     memset(stored_password, 0, sizeof(stored_password));
@@ -16,25 +16,17 @@ int main(int argc, char **argv) {
     file_ptr = NULL;
     bytes_read = 0;
 
-    // Open "/home/users/level03/.pass" in "r" mode
-    // 0x400bb0: "r", 0x400bb2: "/home/users/level03/.pass"
     file_ptr = fopen("/home/users/level03/.pass", "r");
     if (file_ptr == NULL) {
-        // 0x400bd0: "ERROR: failed to open password file\n"
         fwrite("ERROR: failed to open password file\n", 1, 36, stderr);
         exit(1);
     }
 
-    // Read 41 bytes from the file
     bytes_read = fread(stored_password, 1, 41, file_ptr);
     
-    // Remove newline character if present
-    // 0x400bf5: "\n"
     stored_password[strcspn(stored_password, "\n")] = '\0';
 
-    // Check if exactly 41 bytes were read
     if (bytes_read != 41) {
-        // 0x400bf8: "Error: Password file is corrupted\n"
         fwrite("ERROR: failed to read password file\n", 1, 36, stderr);
         fwrite("ERROR: failed to read password file\n", 1, 36, stderr);
         exit(1);
@@ -42,37 +34,28 @@ int main(int argc, char **argv) {
 
     fclose(file_ptr);
 
-    // Print banner
-    // 0x400c20, 0x400c50, 0x400c80, 0x400cb0
 	puts("===== [ Secure Access System v1.0 ] =====");
 	puts("/***************************************\\");
 	puts("| You must login to access this system. |");
 	puts("\\**************************************/");
     
-    // 0x400cd9: "--[ Username: "
     printf("--[ Username: ");
     fgets(username, 100, stdin);
     username[strcspn(username, "\n")] = '\0';
 
-    // 0x400ce8: "--[ Password: "
     printf("--[ Password: ");
     fgets(input_password, 100, stdin);
     input_password[strcspn(input_password, "\n")] = '\0';
 
-    // 0x400cf8: "*****************************************"
     puts("*****************************************");
 
-    // Compare input password with file content (first 41 chars)
-    if (strncmp(stored_password, input_password, 0x29) == 0) {
-        // 0x400d22: ""Greetings, %s!\n"
+    if (strncmp(stored_password, input_password, 41) == 0) {
         printf("Greetings, %s!\n", username);
-        // 0x400d32: "/bin/sh"
         system("/bin/sh");
         return 0;
     } else {
         // Print username and failure message
         printf(username); // Vulnerable to format string attack
-        // 0x400d3a: " does not have access!"
         puts(" does not have access!");
         exit(1);
     }
