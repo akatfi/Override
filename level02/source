@@ -54,7 +54,6 @@ int main(int argc, char **argv) {
         system("/bin/sh");
         return 0;
     } else {
-        // Print username and failure message
         printf(username); // Vulnerable to format string attack
         puts(" does not have access!");
         exit(1);
