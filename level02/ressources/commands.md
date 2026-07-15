@@ -213,3 +213,45 @@ Dump of assembler code for function main:
    0x0000000000400ab6 <+674>:   callq  0x400710 <exit@plt>
 End of assembler dump.
 ```
+
+## I- Examine strings
+
+### 1- command explanation
+```plaintext
+x: The command to examine memory. 
+/s: The format specifier 's' tells GDB to display the data as a string. 
+```
+
+### 2- command output
+```plaintext
+(gdb) x/s 0x400bb0
+0x400bb0:        "r"
+(gdb) x/s 0x400bb2
+0x400bb2:        "/home/users/level03/.pass"
+(gdb) x/s 0x400bd0
+0x400bd0:        "ERROR: failed to open password file\n"
+(gdb) x/s 0x400bf5
+0x400bf5:        "\n"
+(gdb) x/s 0x400bf8
+0x400bf8:        "ERROR: failed to read password file\n"
+(gdb) x/s 0x400c20
+0x400c20:        "===== [ Secure Access System v1.0 ] ====="
+(gdb) x/s 0x400c50
+0x400c50:        "/", '*' <repeats 39 times>, "\\"
+(gdb) x/s 0x400c80
+0x400c80:        "| You must login to access this system. |"
+(gdb) x/s 0x400cb0
+0x400cb0:        "\\", '*' <repeats 38 times>, "/"
+(gdb) x/s 0x400cd9
+0x400cd9:        "--[ Username: "
+(gdb) x/s 0x400ce8
+0x400ce8:        "--[ Password: "
+(gdb) x/s 0x400cf8
+0x400cf8:        '*' <repeats 41 times>
+(gdb) x/s 0x400d22
+0x400d22:        "Greetings, %s!\n"
+(gdb) x/s 0x400d32
+0x400d32:        "/bin/sh"
+(gdb) x/s 0x400d3a
+0x400d3a:        " does not have access!"
+```
